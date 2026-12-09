@@ -1,0 +1,99 @@
+modules:
+  jira:issuePanel:
+    - key: context-relay-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Context Relay
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: context-relay-mcp
+      name: Context Relay MCP
+      tools:
+        - get-handoff-pack
+        - find-stale-blockers
+        - rank-relay-candidates
+  rovo:skill:
+    - key: handoff-context-skill
+      source:
+        dir: skills/handoff-context
+      dependencies:
+        tools:
+          - get-handoff-pack
+          - find-stale-blockers
+          - rank-relay-candidates
+  action:
+    - key: get-handoff-pack
+      name: Get handoff pack
+      function: getHandoffPackAction
+      actionVerb: GET
+      description: >
+        Build a cited handoff pack for one Jira issue: readiness score, blockers,
+        decisions found in comments, stale signals, and the next three actions.
+        Read-only; every deduction quotes the field behind it.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123.
+    - key: find-stale-blockers
+      name: Find stale blockers
+      function: findStaleBlockersAction
+      actionVerb: GET
+      description: >
+        List open issues in a Jira project that block other work and have not
+        been updated recently, oldest first, with days stale. Read-only.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PROJ.
+        staleDays:
+          title: Stale after days
+          type: integer
+          required: false
+          description: Minimum days without update. Defaults to 7.
+    - key: rank-relay-candidates
+      name: Rank relay candidates
+      function: rankRelayCandidatesAction
+      actionVerb: GET
+      description: >
+        Rank potential new owners for a handoff by current open-issue load in
+        the project, lightest load first. Read-only, never reassigns anything.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PROJ.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getHandoffPackAction
+      handler: index.getHandoffPackAction
+    - key: findStaleBlockersAction
+      handler: index.findStaleBlockersAction
+    - key: rankRelayCandidatesAction
+      handler: index.rankRelayCandidatesAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: relay
+    description: Cited Jira handoff packs, stale blockers, and relay-owner load ranking.
+    keywords:
+      - handoff
+      - blockers
+      - jira
+  id: REPLACE_WITH_APP_ID_FROM_FORGE_CREATE
