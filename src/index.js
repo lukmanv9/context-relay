@@ -4,22 +4,26 @@ import { analyzeHandoff, formatPack, staleBlockers, rankCandidates } from "./cor
 
 const FIELDS = "summary,status,assignee,description,issuelinks,duedate,updated,labels,priority";
 
-async function jira(path) {
+// The route tag must see the literal path at each call site: interpolating
+// a whole pre-built path (route`${path}`) is blocked by the Forge runtime
+// as a path-manipulation attempt. Only variable segments/values are
+// interpolated; route encodes query values itself, so no encodeURIComponent.
+async function jira(routePath) {
   // asUser: the invoking user's own permissions bound everything we read.
-  const res = await api.asUser().requestJira(route`${path}`);
-  if (!res.ok) throw new Error(`Jira request failed (${res.status}) for ${path}`);
+  const res = await api.asUser().requestJira(routePath);
+  if (!res.ok) throw new Error(`Jira request failed (${res.status})`);
   return res.json();
 }
 
 async function handoffPack(issueKey) {
-  const issue = await jira(`/rest/api/3/issue/${issueKey}?fields=${FIELDS}`);
-  const c = await jira(`/rest/api/3/issue/${issueKey}/comment?maxResults=50&orderBy=created`);
+  const issue = await jira(route`/rest/api/3/issue/${issueKey}?fields=${FIELDS}`);
+  const c = await jira(route`/rest/api/3/issue/${issueKey}/comment?maxResults=50&orderBy=created`);
   return analyzeHandoff(issue, c.comments || []);
 }
 
 async function projectIssues(projectKey) {
-  const jql = encodeURIComponent(`project = ${projectKey} AND statusCategory != Done ORDER BY updated ASC`);
-  const data = await jira(`/rest/api/3/search/jql?jql=${jql}&maxResults=100&fields=${FIELDS}`);
+  const jql = `project = ${projectKey} AND statusCategory != Done ORDER BY updated ASC`;
+  const data = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=100&fields=${FIELDS}`);
   return data.issues || [];
 }
 
