@@ -36,7 +36,7 @@ export async function findStaleBlockersAction(payload) {
   } catch (e) { return `Could not scan ${payload.projectKey}: ${e.message}`; }
 }
 
-export async function rankRelayCandidatesAction(payload) {
+export async function rankCandidatesAction(payload) {
   try {
     const rows = rankCandidates(await projectIssues(payload.projectKey));
     if (!rows.length) return `No assigned open work found in ${payload.projectKey} to rank.`;

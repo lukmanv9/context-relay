@@ -58,7 +58,7 @@ modules:
           description: Minimum days without update. Defaults to 7.
     - key: rank-relay-candidates
       name: Rank relay candidates
-      function: rankRelayCandidatesAction
+      function: rankCandidatesAction
       actionVerb: GET
       description: >
         Rank potential new owners for a handoff by current open-issue load in
@@ -76,8 +76,8 @@ modules:
       handler: index.getHandoffPackAction
     - key: findStaleBlockersAction
       handler: index.findStaleBlockersAction
-    - key: rankRelayCandidatesAction
-      handler: index.rankRelayCandidatesAction
+    - key: rankCandidatesAction
+      handler: index.rankCandidatesAction
 resources:
   - key: main
     path: src/frontend/index.jsx
