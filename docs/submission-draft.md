@@ -17,7 +17,7 @@ tools find stale blockers silently stalling other work, and rank relay
 candidates by current open load — recommending, never reassigning.
 
 **How we built it**
-One Forge app, three surfaces: a UI Kit `jira:issuePanel`, a `rovo:mcp`
+One Forge app, three surfaces: a UI Kit `jira:issueContext`, a `rovo:mcp`
 module exposing three read-only GET tools (`get-handoff-pack`,
 `find-stale-blockers`, `rank-relay-candidates`), and a `rovo:skill`
 (`handoff-context`) packaging the procedure for any Rovo agent. Handlers call

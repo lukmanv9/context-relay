@@ -20,7 +20,7 @@ an issue, not the context. Context Relay builds the missing pack:
 
 | Surface | Module | What it does |
 |---|---|---|
-| Jira issue panel | `jira:issuePanel` (UI Kit) | Score, deductions, decisions, next actions on the issue itself |
+| Jira issue panel | `jira:issueContext` (UI Kit) | Score, deductions, decisions, next actions on the issue itself |
 | MCP tools | `rovo:mcp` | `get-handoff-pack`, `find-stale-blockers`, `rank-relay-candidates` for Rovo Studio and third-party MCP clients |
 | Agent skill | `rovo:skill` | `handoff-context` procedure any Rovo agent can invoke |
 

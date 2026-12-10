@@ -1,11 +1,13 @@
 modules:
-  jira:issuePanel:
+  jira:issueContext:
     - key: context-relay-panel
       resource: main
       resolver:
         function: resolver
       render: native
       title: Context Relay
+      label: Context Relay
+      description: Cited handoff readiness score, blockers, decisions, and next actions for this issue.
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   rovo:mcp:
     - key: context-relay-mcp
