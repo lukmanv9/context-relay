@@ -1,5 +1,5 @@
 import api, { route } from "@forge/api";
-import Resolver from "@forge/resolver";
+import { makeResolver } from "@forge/resolver";
 import { analyzeHandoff, formatPack, staleBlockers, rankCandidates } from "./core/relay.js";
 
 const FIELDS = "summary,status,assignee,description,issuelinks,duedate,updated,labels,priority";
@@ -45,11 +45,14 @@ export async function rankCandidatesAction(payload) {
   } catch (e) { return `Could not rank candidates in ${payload.projectKey}: ${e.message}`; }
 }
 
-const resolver = new Resolver();
-resolver.define("getHandoff", async ({ context }) => {
-  const issueKey = context?.extension?.issue?.key;
-  if (!issueKey) return { error: "Open Context Relay from a Jira issue." };
-  try { return await handoffPack(issueKey); }
-  catch (e) { return { error: e.message }; }
+// @forge/resolver v2: default import resolves to the CJS namespace object
+// under ESM ("type": "module"), so `new Resolver()` throws
+// "namespaceObject is not a constructor". Named makeResolver is the v2 API.
+export const handler = makeResolver({
+  getHandoff: async ({ context }) => {
+    const issueKey = context?.extension?.issue?.key;
+    if (!issueKey) return { error: "Open Context Relay from a Jira issue." };
+    try { return await handoffPack(issueKey); }
+    catch (e) { return { error: e.message }; }
+  },
 });
-export const handler = resolver.getDefinitions();
